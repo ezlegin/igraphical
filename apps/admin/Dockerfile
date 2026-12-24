@@ -68,7 +68,7 @@
   COPY --from=installer --chown=nextjs:nodejs /repo/apps/admin/public ./apps/admin/public
   
   # ✅ Copy Prisma runtime files
-  # The engine generated for the build machine (linux-musl-arm64-openssl-3.0.x on ARM).
+  # The engine generated for the build machine (linux-musl-openssl-3.0.x on x86).
   COPY --from=installer --chown=nextjs:nodejs /repo/packages/database/generated/client/libquery_engine-*.so.node \
     /app/apps/admin/.next/server/
   

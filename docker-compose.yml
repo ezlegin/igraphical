@@ -2,7 +2,8 @@
 #
 # The shared nginx-proxy + Let's Encrypt companion run on their own on the
 # server (/opt/proxy, since 2026-11-21); the apps join its `app_network` with
-# VIRTUAL_HOST / LETSENCRYPT_HOST.
+# VIRTUAL_HOST / LETSENCRYPT_HOST. The database is only on the private
+# `internal` network, out of reach of the other projects on the server.
 
 services:
   database:
@@ -20,7 +21,7 @@ services:
       interval: 10s
       retries: 5
     networks:
-      - app_network
+      - internal
 
   admin:
     image: ghcr.io/ezlegin/igraphical-admin:${IMAGE_TAG:-latest}
@@ -49,6 +50,7 @@ services:
         condition: service_healthy
     networks:
       - app_network
+      - internal
 
   app:
     image: ghcr.io/ezlegin/igraphical-app:${IMAGE_TAG:-latest}
@@ -77,6 +79,7 @@ services:
         condition: service_healthy
     networks:
       - app_network
+      - internal
 
   # @obhco/pay housekeeping: calls the app's reconcile route every 5 minutes
   # over the internal network (CRON_SECRET_KEY comes from app.env.local)
@@ -97,11 +100,12 @@ services:
     depends_on:
       - app
     networks:
-      - app_network
+      - internal
 
 volumes:
   database:
 
 networks:
+  internal:
   app_network:
     external: true

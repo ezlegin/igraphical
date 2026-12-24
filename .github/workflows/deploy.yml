@@ -53,9 +53,8 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.apps != '[]'
-    # ARM only (linux/arm64), on the native ARM runner: the server is ARM
-    # since 2026-11-21.
-    runs-on: ubuntu-24.04-arm
+    # x86 only (linux/amd64): the server it moves to (Dec 2026) is x86.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -83,7 +82,7 @@ jobs:
         with:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
-          platforms: linux/arm64
+          platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           # :latest only from main; a manual run on another branch pushes :<sha>.
           tags: |
