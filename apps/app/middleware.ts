@@ -32,9 +32,9 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoggedIn && isAuthRoute) {
-    return NextResponse.redirect(new URL("/panel", nextUrl));
-  }
+  // Logged-in visitors are sent away from /login by the page itself. Not here:
+  // this only sees that a cookie exists, and the panel sends an expired or
+  // replaced session back to /login, so the two would redirect forever.
 
   return NextResponse.next();
 }

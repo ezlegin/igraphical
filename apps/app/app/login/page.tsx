@@ -1,4 +1,5 @@
 import LoginForm from "@/components/forms/login/LoginForm";
+import { getSessionUser } from "@/data/user";
 import { database } from "@igraph/database";
 import IgraphLogo from "@igraph/ui/components/IgraphLogo";
 import {
@@ -8,6 +9,7 @@ import {
   MessageCircleQuestion,
 } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import React, { Dispatch, SetStateAction } from "react";
 import ArtboardScene from "./ArtboardScene";
 
@@ -34,7 +36,30 @@ const perks = [
   { icon: Award, text: "مدرک پایان دوره با کد استعلام" },
 ];
 
-const page = async () => {
+interface Props {
+  searchParams: Promise<{ callbackUrl?: string | string[] }>;
+}
+
+// Only paths on this site. The result is percent-encoded, as a Location header
+// needs for Persian slugs.
+const safeCallbackPath = (value?: string | string[]) => {
+  if (typeof value !== "string" || !value.startsWith("/")) return "/panel";
+  try {
+    const base = "http://internal.invalid";
+    const url = new URL(value, base);
+    if (url.origin !== base || url.pathname === "/login") return "/panel";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/panel";
+  }
+};
+
+const page = async ({ searchParams }: Props) => {
+  // The same check the panel uses, so an expired session gets the form here
+  // instead of bouncing between the two.
+  if (await getSessionUser())
+    redirect(safeCallbackPath((await searchParams).callbackUrl));
+
   // decorative numbers only; never let them break the login page
   const [courses, students] = await Promise.all([
     database.course.count({ where: { status: { not: "DRAFT" } } }),
