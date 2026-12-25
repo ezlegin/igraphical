@@ -222,3 +222,19 @@ html > body[data-scroll-locked] {
 .custom-scrollbar:hover::-webkit-scrollbar-thumb {
   background-color: #94a3b8;
 }
+
+/* Classroom player (components/Video.tsx). The wrapper goes fullscreen, not
+   .plyr, so Plyr's own fullscreen rules don't apply: without these the height
+   follows the screen's width and the bottom is cut off on wide screens. */
+[data-video-root] .plyr {
+  height: 100%;
+}
+[data-video-root] .plyr__video-wrapper {
+  /* Plyr sets the ratio inline */
+  aspect-ratio: auto !important;
+}
+/* iPhone: no native fullscreen, Plyr pins the wrapper with this class */
+[data-video-root].plyr--fullscreen-fallback {
+  position: fixed;
+  aspect-ratio: auto;
+}
